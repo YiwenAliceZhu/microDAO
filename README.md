@@ -16,7 +16,7 @@ MicroDAO is a decentralized application (DApp) that enables club members to coll
 
 ## Technology Stack
 
-- Frontend: React, JavaScript, HTML, CSS
+- Frontend: React, Vite, JavaScript, HTML, CSS
 - Backend: Solidity smart contracts
 - Blockchain: Ethereum Sepolia Testnet
 - Blockchain Integration: Web3, Alchemy, MetaMask
@@ -38,8 +38,63 @@ MicroDAO is a decentralized application (DApp) that enables club members to coll
 
 ## Getting Started
 
-Setup and deployment instructions will be added as development progresses.
+### Prerequisites
+
+- Node.js and npm
+- MetaMask browser extension
+- Ethereum Sepolia test network
+
+### Run the Frontend
+
+1. Clone the repository.
+2. Navigate to the `frontend/` directory.
+3. Install dependencies:
+
+    ```bash
+    npm install
+    ```
+
+4. Start the development server:
+
+    ```bash
+    npm run dev
+    ```
+
+5. Open the local URL displayed in the terminal.
+6. Connect MetaMask and select the Ethereum Sepolia network.
+
+### Environment Configuration
+
+Copy `frontend/.env.example` to `frontend/.env` and configure the following variables when the smart contract is deployed:
+
+- `VITE_ALCHEMY_URL`
+- `VITE_CONTRACT_ADDRESS`
+
+The current frontend prototype does not require a deployed smart contract.
 
 ## Project Status
 
-Under development.
+### Implemented
+
+- React frontend using Vite
+- MetaMask wallet connection
+- Automatic wallet restoration
+- Account and network change detection
+- Treasury dashboard
+- Proposal cards and status filters
+- Proposal creation and deposit forms
+- Simulated voting and proposal execution
+- Input validation and operation feedback
+
+### Pending
+
+- Final smart contract interface specification
+- Smart contract deployment on Sepolia
+- Blockchain read and write integration
+- On-chain membership verification
+- Transaction confirmation and event handling
+- End-to-end integration testing
+
+### Demo Mode
+
+The current frontend uses simulated treasury and proposal data. Wallet connection is real, but DAO operations do not send blockchain transactions or transfer ETH. Simulated data resets when the page is refreshed.
