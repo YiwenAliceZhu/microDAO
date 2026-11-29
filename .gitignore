@@ -20,6 +20,7 @@ lib-cov
 
 # Coverage directory used by tools like istanbul
 coverage
+coverage.json
 *.lcov
 
 # nyc test coverage
@@ -162,6 +163,7 @@ build/
 # Solidity development artifacts and caches
 artifacts/
 cache/
+typechain-types/
 
 # IDE settings
 .vscode/
