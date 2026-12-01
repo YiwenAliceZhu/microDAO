@@ -1,3 +1,4 @@
+import { getMockProposalStatus } from './util/proposal';
 import { useState, useEffect } from 'react';
 import {
   connectWallet,
@@ -10,7 +11,8 @@ import WalletConnect from './components/WalletConnect';
 import {
   mockTreasuryBalance,
   mockMemberCount,
-  mockProposals
+  mockProposals,
+  mockVotingDuration
 } from './data/mockData';
 
 import TreasuryDashboard from './components/TreasuryDashboard';
@@ -24,7 +26,8 @@ import { ethToWei, weiToEth } from './util/amount';
 function App() {
 
   const [walletAddress, setWalletAddress] = useState("");
-  const [isCorrectNetwork, setIsCorrectNetwork] = useState(false); const [status, setStatus] = useState("Checking wallet...");
+  const [isCorrectNetwork, setIsCorrectNetwork] = useState(false);
+  const [status, setStatus] = useState("Checking wallet...");
 
   const [treasuryBalance, setTreasuryBalance] =
     useState(mockTreasuryBalance);
@@ -35,27 +38,49 @@ function App() {
   // const [memberCount, setMemberCount] =
   //   useState(mockMemberCount);
   const memberCount = mockMemberCount;
+  const requiredApprovals = Math.floor(memberCount / 2) + 1;
 
   const [activeForm, setActiveForm] = useState(null);
 
   const [actionMessage, setActionMessage] = useState("");
 
-  const displayProposals = proposals.map(proposal => ({
-      ...proposal,
+  const [currentTime, setCurrentTime] = useState(
+    () => Math.floor(Date.now() / 1000)
+  );
 
-      hasVoted: proposal.voters.includes(
-          walletAddress.toLowerCase()
-      )
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentTime(Math.floor(Date.now() / 1000));
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, []);
+
+  const displayProposals = proposals.map(proposal => ({
+    ...proposal,
+
+    status: getMockProposalStatus(
+      proposal,
+      requiredApprovals,
+      currentTime
+    ),
+
+    hasVoted: proposal.voters.includes(
+      walletAddress.toLowerCase()
+    )
   }));
 
-  const activeProposalCount = proposals.filter(
+  const activeProposalCount = displayProposals.filter(
     proposal => proposal.status === "Active"
   ).length;
 
+  // Temporary membership assumption for demo mode.
+  // Replace with on-chain membership verification.
+  const isMember = Boolean(walletAddress);
 
-  const canInteract =
-    Boolean(walletAddress) && isCorrectNetwork;
+  const canInteract = Boolean(walletAddress) && isCorrectNetwork;
 
+  const canParticipate = canInteract && isMember;
 
   useEffect(() => {
 
@@ -106,168 +131,178 @@ function App() {
   };
 
   const handleVote = (proposalId, support) => {
-    if (!canInteract) {
-        setActionMessage("Connect your wallet to Sepolia first.");
-        return;
+    if (!canParticipate) {
+      setActionMessage(
+        "You must be a DAO member connected to the correct network."
+      );
+      return;
     }
 
     const voter = walletAddress.toLowerCase();
 
     const proposal = proposals.find(
-        item => item.id === proposalId
+      item => item.id === proposalId
     );
 
-    if (!proposal || proposal.status !== "Active") {
-        setActionMessage("This proposal is not active.");
-        return;
+    const now = Math.floor(Date.now() / 1000);
+
+    if (
+      !proposal ||
+      getMockProposalStatus(
+        proposal, requiredApprovals, now
+      ) !== "Active"
+    ) {
+      setActionMessage("This proposal is not active.");
+      return;
     }
 
     if (proposal.voters.includes(voter)) {
-        setActionMessage("You have already voted.");
-        return;
+      setActionMessage("You have already voted.");
+      return;
     }
 
     setProposals(previousProposals =>
-        previousProposals.map(item => {
-            if (
-                item.id !== proposalId ||
-                item.status !== "Active" ||
-                item.voters.includes(voter)
-            ) {
-                return item;
-            }
+      previousProposals.map(item => {
+        if (
+          item.id !== proposalId ||
+          getMockProposalStatus(
+            item, requiredApprovals, now
+          ) !== "Active" ||
+          item.voters.includes(voter)
+        ) {
+          return item;
+        }
 
-            const votesFor =
-                item.votesFor + (support ? 1 : 0);
-
-            const votesAgainst =
-                item.votesAgainst + (support ? 0 : 1);
-
-            let newStatus = "Active";
-
-            if (votesFor >= 3) {
-                newStatus = "Passed";
-            } else if (votesAgainst >= 3) {
-                newStatus = "Rejected";
-            }
-
-            return {
-                ...item,
-                votesFor,
-                votesAgainst,
-                status: newStatus,
-                voters: [...item.voters, voter]
-            };
-        })
+        return {
+          ...item,
+          votesFor: item.votesFor + (support ? 1 : 0),
+          votesAgainst: item.votesAgainst + (support ? 0 : 1),
+          voters: [...item.voters, voter]
+        };
+      })
     );
 
     setActionMessage(
-        `Vote ${support ? "For" : "Against"} recorded (simulation).`
+      `Vote ${support ? "For" : "Against"} recorded (simulation).`
     );
-};
+  };
 
   const handleExecute = (proposalId) => {
     if (!canInteract) {
-        setActionMessage("Connect your wallet to Sepolia first.");
-        return;
+      setActionMessage("Connect your wallet to Sepolia first.");
+      return;
     }
 
     const proposal = proposals.find(
-        item => item.id === proposalId
+      item => item.id === proposalId
     );
 
     if (!proposal) {
-        setActionMessage("Proposal not found.");
-        return;
+      setActionMessage("Proposal not found.");
+      return;
     }
 
-    if (proposal.status !== "Passed") {
-        setActionMessage("Only passed proposals can be executed.");
-        return;
+    if (
+      getMockProposalStatus(
+        proposal,
+        requiredApprovals,
+        Math.floor(Date.now() / 1000)
+      ) !== "Approved"
+    ) {
+      setActionMessage(
+        "Only approved proposals can be executed."
+      );
+      return;
     }
 
     const balanceWei = ethToWei(treasuryBalance);
     const amountWei = ethToWei(proposal.amount);
 
     if (amountWei > balanceWei) {
-        setActionMessage("Insufficient treasury funds.");
-        return;
+      setActionMessage("Insufficient treasury funds.");
+      return;
     }
 
     setTreasuryBalance(
-        weiToEth(balanceWei - amountWei)
+      weiToEth(balanceWei - amountWei)
     );
 
     setProposals(previousProposals =>
-        previousProposals.map(item =>
-            item.id === proposalId
-                ? {
-                    ...item,
-                    status: "Executed"
-                }
-                : item
-        )
+      previousProposals.map(item =>
+        item.id === proposalId
+          ? {
+            ...item,
+            status: "Executed"
+          }
+          : item
+      )
     );
 
     setActionMessage(
-        `Proposal #${proposalId} executed successfully (simulation).`
+      `Proposal #${proposalId} executed successfully (simulation).`
     );
-};
+  };
 
   const handleCreateProposal = (proposalData) => {
-    if (!canInteract) {
-        setActionMessage("Connect your wallet to Sepolia first.");
-        return;
+    if (!canParticipate) {
+      setActionMessage(
+        "You must be a DAO member connected to the correct network."
+      );
+      return;
     }
 
     setProposals(previousProposals => {
-        const nextId = previousProposals.reduce(
-            (maxId, proposal) =>
-                Math.max(maxId, proposal.id),
-            0
-        ) + 1;
+      const nextId = previousProposals.reduce(
+        (maxId, proposal) =>
+          Math.max(maxId, proposal.id),
+        -1
+      ) + 1;
 
-        const newProposal = {
-            id: nextId,
-            description: proposalData.description,
-            recipient: proposalData.recipient,
-            amount: proposalData.amount,
-            votesFor: 0,
-            votesAgainst: 0,
-            status: "Active",
-            voters: []
-        };
+      const newProposal = {
+        id: nextId,
+        description: proposalData.description,
+        recipient: proposalData.recipient,
+        amount: proposalData.amount,
+        votesFor: 0,
+        votesAgainst: 0,
+        status: "Active",
+        deadline: Math.floor(Date.now() / 1000)
+          + mockVotingDuration,
+        voters: []
+      };
 
-        return [
-            ...previousProposals,
-            newProposal
-        ];
+      return [
+        ...previousProposals,
+        newProposal
+      ];
     });
 
     setActiveForm(null);
     setActionMessage("Proposal created successfully (simulation).");
-};
+  };
 
   const handleDeposit = (amount) => {
-    if (!canInteract) {
-        setActionMessage("Connect your wallet to Sepolia first.");
-        return;
+    if (!canParticipate) {
+      setActionMessage(
+        "You must be a DAO member connected to the correct network."
+      );
+      return;
     }
 
     const depositWei = ethToWei(amount);
 
     setTreasuryBalance(previousBalance => {
-        const balanceWei = ethToWei(previousBalance);
+      const balanceWei = ethToWei(previousBalance);
 
-        return weiToEth(balanceWei + depositWei);
+      return weiToEth(balanceWei + depositWei);
     });
 
     setActiveForm(null);
 
     setActionMessage(
-        `${amount} ETH deposited successfully (simulation).`
+      `${amount} ETH deposited successfully (simulation).`
     );
-};
+  };
 
   return (
     <div className="app">
@@ -287,6 +322,14 @@ function App() {
 
       <p className="status-message">{status}</p>
 
+      {walletAddress && isCorrectNetwork && (
+        <p className="membership-status">
+          {isMember
+            ? "DAO Member (Demo)"
+            : "Not a registered DAO member"}
+        </p>
+      )}
+
       <main>
         <h2>DAO Dashboard</h2>
 
@@ -298,11 +341,12 @@ function App() {
           treasuryBalance={treasuryBalance}
           activeProposalCount={activeProposalCount}
           memberCount={memberCount}
+          requiredApprovals={requiredApprovals}
         />
 
         <div className="dashboard-actions">
           <button
-            disabled={!canInteract}
+            disabled={!canParticipate}
             onClick={() =>
               setActiveForm(
                 activeForm === "proposal"
@@ -318,7 +362,7 @@ function App() {
 
           <button
             className="secondary-button"
-            disabled={!canInteract}
+            disabled={!canParticipate}
             onClick={() =>
               setActiveForm(
                 activeForm === "deposit"
@@ -333,22 +377,23 @@ function App() {
           </button>
         </div>
 
-        {actionMessage && (
-    <div
-        className="action-message"
-        role="status"
-    >
-        <span>{actionMessage}</span>
 
-        <button
-            type="button"
-            className="dismiss-message"
-            onClick={() => setActionMessage("")}
-        >
-            ×
-        </button>
-    </div>
-)}
+        {actionMessage && (
+          <div
+            className="action-message"
+            role="status"
+          >
+            <span>{actionMessage}</span>
+
+            <button
+              type="button"
+              className="dismiss-message"
+              onClick={() => setActionMessage("")}
+            >
+              ×
+            </button>
+          </div>
+        )}
 
         {activeForm === "proposal" && (
           <CreateProposal
@@ -367,23 +412,9 @@ function App() {
         <ProposalList
           proposals={displayProposals}
           canInteract={canInteract}
-          onVote={handleVote}
-          onExecute={handleExecute}
-        />
-      </main>
-
-      <main>
-        <h2>DAO Dashboard</h2>
-
-        <TreasuryDashboard
-          treasuryBalance={treasuryBalance}
-          activeProposalCount={activeProposalCount}
-          memberCount={memberCount}
-        />
-
-        <ProposalList
-          proposals={proposals}
-          canInteract={canInteract}
+          canParticipate={canParticipate}
+          requiredApprovals={requiredApprovals}
+          currentTime={currentTime}
           onVote={handleVote}
           onExecute={handleExecute}
         />

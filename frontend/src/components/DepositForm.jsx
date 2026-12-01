@@ -35,7 +35,7 @@ function DepositForm({
             <h3>Deposit ETH</h3>
 
             <p className="form-description">
-                Contribute Sepolia ETH to the DAO treasury.
+                Contribute test ETH to the DAO treasury.
             </p>
 
             <div className="form-group">

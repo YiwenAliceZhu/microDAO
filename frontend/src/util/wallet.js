@@ -1,4 +1,7 @@
-export const SEPOLIA_CHAIN_ID = "0xaa36a7";
+import {
+    CHAIN_ID_HEX,
+    NETWORK_NAME
+} from './network';
 
 // shared wallet checking logic
 const getWalletInfo = async (method) => {
@@ -20,14 +23,14 @@ const getWalletInfo = async (method) => {
         });
 
         const isCorrectNetwork =
-            chainId === SEPOLIA_CHAIN_ID;
+            chainId === CHAIN_ID_HEX;
 
         let status;
 
         if (accounts.length === 0) {
             status = "Please connect your wallet.";
         } else if (!isCorrectNetwork) {
-            status = "Please switch to Ethereum Sepolia.";
+            status = `Please switch to ${NETWORK_NAME}.`;
         } else {
             status = "Wallet connected.";
         }

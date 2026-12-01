@@ -1,7 +1,8 @@
 function TreasuryDashboard({
     treasuryBalance,
     activeProposalCount,
-    memberCount
+    memberCount,
+    requiredApprovals
 }) {
     return (
         <section className="treasury-dashboard">
@@ -30,6 +31,15 @@ function TreasuryDashboard({
                 </p>
                 <h2 className="stat-value">
                     {memberCount}
+                </h2>
+            </div>
+
+            <div className="stat-card">
+                <p className="stat-label">
+                    Required Approvals
+                </p>
+                <h2 className="stat-value">
+                    {requiredApprovals} of {memberCount}
                 </h2>
             </div>
 

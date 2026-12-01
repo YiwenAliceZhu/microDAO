@@ -1,3 +1,7 @@
+export const mockVotingDuration = 120; // seconds
+
+const now = Math.floor(Date.now() / 1000);
+
 export const mockTreasuryBalance = "0.25";
 
 export const mockMemberCount = 5;
@@ -11,6 +15,7 @@ export const mockProposals = [
         votesFor: 2,
         votesAgainst: 1,
         status: "Active",
+        deadline: now + mockVotingDuration,
         voters: []
     },
     {
@@ -21,6 +26,7 @@ export const mockProposals = [
         votesFor: 1,
         votesAgainst: 1,
         status: "Active",
+        deadline: now + mockVotingDuration,
         voters: []
     },
     {
@@ -31,6 +37,7 @@ export const mockProposals = [
         votesFor: 3,
         votesAgainst: 0,
         status: "Executed",
+        deadline: now - 60,
         voters: []
     }
 ];

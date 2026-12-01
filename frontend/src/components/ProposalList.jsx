@@ -4,6 +4,9 @@ import ProposalCard from './ProposalCard';
 function ProposalList({
     proposals,
     canInteract,
+    canParticipate,
+    requiredApprovals,
+    currentTime,
     onVote,
     onExecute
 }) {
@@ -12,7 +15,7 @@ function ProposalList({
     const filters = [
         "All",
         "Active",
-        "Passed",
+        "Approved",
         "Rejected",
         "Executed"
     ];
@@ -64,6 +67,9 @@ function ProposalList({
                             key={proposal.id}
                             proposal={proposal}
                             canInteract={canInteract}
+                            canParticipate={canParticipate}
+                            requiredApprovals={requiredApprovals}
+                            currentTime={currentTime}
                             onVote={onVote}
                             onExecute={onExecute}
                         />

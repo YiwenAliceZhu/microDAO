@@ -1,6 +1,9 @@
 function ProposalCard({
     proposal,
     canInteract,
+    canParticipate,
+    requiredApprovals,
+    currentTime,
     onVote,
     onExecute
 }) {
@@ -13,9 +16,23 @@ function ProposalCard({
 
     // voting button only clickable when consitions met
     const canVote =
-        canInteract &&
-        proposal.status === "Active" &&
-        !proposal.hasVoted;
+    canParticipate &&
+    proposal.status === "Active" &&
+    !proposal.hasVoted;
+
+    const remainingSeconds = Math.max(
+        0,
+        proposal.deadline - currentTime
+    );
+
+    const minutes = Math.floor(remainingSeconds / 60);
+    const seconds = remainingSeconds % 60;
+
+    const countdown =
+        `${minutes}:${String(seconds).padStart(2, "0")}`;
+
+    const majorityReached =
+        proposal.votesFor >= requiredApprovals;
 
     return (
         <article className="proposal-card">
@@ -50,6 +67,14 @@ function ProposalCard({
                     ...
                     {proposal.recipient.slice(-4)}
                 </span>
+            </div>
+
+            <div className="proposal-deadline">
+                {proposal.status === "Active" ? (
+                    <span>Voting ends in: {countdown}</span>
+                ) : (
+                    <span>Voting closed</span>
+                )}
             </div>
 
             <div className="voting-section">
@@ -89,6 +114,21 @@ function ProposalCard({
                     {supportPercentage.toFixed(0)}% support
                 </p>
 
+                <p className={
+                    majorityReached
+                        ? "approval-reached"
+                        : "approval-pending"
+                }>
+                    {proposal.votesFor} / {requiredApprovals}
+                    {" "}required approvals
+                </p>
+
+                {majorityReached && proposal.status === "Active" && (
+                    <p className="proposal-note">
+                        Majority reached. Waiting for voting deadline.
+                    </p>
+                )}
+
             </div>
 
             {proposal.status === "Active" && (
@@ -121,7 +161,7 @@ function ProposalCard({
                 )
             }
 
-            {proposal.status === "Passed" && (
+            {proposal.status === "Approved" && (
                 <button
                     className="execute-button"
                     disabled={!canInteract}

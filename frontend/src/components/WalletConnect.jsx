@@ -1,3 +1,5 @@
+import { NETWORK_NAME } from '../util/network';
+
 function WalletConnect({
     walletAddress,
     isCorrectNetwork,
@@ -15,7 +17,7 @@ function WalletConnect({
                     }
                 >
                     {isCorrectNetwork
-                        ? "Sepolia"
+                        ? NETWORK_NAME
                         : "Wrong Network"}
                 </span>
             )}
