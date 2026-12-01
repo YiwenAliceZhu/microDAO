@@ -1,0 +1,20 @@
+{
+  "NotMember": "Only registered DAO members can perform this action.",
+  "ZeroDeposit": "Deposit amount must be greater than 0 ETH.",
+  "InvalidRecipient": "Recipient address is invalid.",
+  "InvalidAmount": "Requested amount must be greater than 0 ETH.",
+  "EmptyDescription": "Proposal description cannot be empty.",
+  "ProposalNotFound": "The requested proposal does not exist.",
+  "VotingClosed": "Voting period for this proposal has already ended.",
+  "VotingStillActive": "This proposal cannot be executed before the voting deadline.",
+  "AlreadyVoted": "You have already voted on this proposal.",
+  "AlreadyExecuted": "This proposal has already been executed.",
+  "QuorumNotReached": "This proposal did not receive enough approval votes to execute.",
+  "InsufficientTreasuryBalance": "Treasury does not have enough ETH to execute this proposal.",
+  "TransferFailed": "ETH transfer to the recipient failed.",
+  "EmptyMemberList": "DAO must be initialized with at least one member.",
+  "InvalidMemberAddress": "Member address cannot be the zero address.",
+  "DuplicateMember": "Duplicate member address provided.",
+  "InvalidVotingDuration": "Voting duration must be greater than zero seconds.",
+  "ReentrancyGuardReentrantCall": "Reentrant execution is not allowed."
+}

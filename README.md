@@ -8,41 +8,41 @@ MicroDAO is a decentralized application (DApp) that enables club members to coll
 
 - MetaMask wallet connection
 - Treasury balance display
-- ETH deposits
-- Spending proposal creation
-- Member voting
-- Approved proposal execution
-- Transparent on-chain transaction records
+- ETH deposits (registered members)
+- Spending proposal creation with fixed voting deadlines
+- One-member-one-vote governance (`> 50%` strict majority of registered members)
+- Automatic & manual execution of approved proposals after the voting deadline
+- Transparent on-chain events and transaction records
 
 ## Technology Stack
 
-- Frontend: React, Vite, JavaScript, HTML, CSS
-- Backend: Solidity smart contracts
-- Blockchain: Ethereum Sepolia Testnet
-- Blockchain Integration: Web3, Alchemy, MetaMask
-- Version Control: Git and GitHub
+- **Frontend**: React, Vite, JavaScript, HTML, CSS 
+- **Backend / Smart Contracts**: Solidity `0.8.24`, Hardhat, TypeScript, OpenZeppelin `ReentrancyGuard`
+- **Blockchain Integration**: `ethers.js` v6, Alchemy, MetaMask
+- **Networks**: Local Hardhat Node (development/testing) & Ethereum Sepolia Testnet (demo)
+- **Version Control**: Git and GitHub
 
 ## Repository Structure
 
 | Directory | Description |
 |---|---|
-| `frontend/` | React frontend and blockchain integration |
-| `contracts/` | Solidity smart contracts |
-| `docs/` | Project documentation and contract interface specifications |
+| `contracts/` | Hardhat workspace: `src/` Solidity contracts, `test/` suite, `scripts/` deploy & keeper, `exports/` ABI & addresses |
+| `frontend/` | React frontend and `ethers.js` integration |
+| `docs/` | Frontend handoff guide and backend architecture notes |
 
 ## Development Workflow
 
 - `main`: Stable, integrated project
 - `frontend-dev`: Frontend and blockchain integration
-- `backend-dev`: Smart contract development
+- `backend-dev`: Smart contract, testing, deployment, and keeper development
 
-## Getting Started
-
-### Prerequisites
+## Prerequisites
 
 - Node.js and npm
 - MetaMask browser extension
 - Ethereum Sepolia test network
+
+## Getting Started (Frontend)
 
 ### Run the Frontend
 
@@ -72,29 +72,50 @@ Copy `frontend/.env.example` to `frontend/.env` and configure the following vari
 
 The current frontend prototype does not require a deployed smart contract.
 
-## Project Status
+## Getting Started (Backend)
 
-### Implemented
+### Installation and Configuration
 
-- React frontend using Vite
-- MetaMask wallet connection
-- Automatic wallet restoration
-- Account and network change detection
-- Treasury dashboard
-- Proposal cards and status filters
-- Proposal creation and deposit forms
-- Simulated voting and proposal execution
-- Input validation and operation feedback
+```bash
+cd contracts
+npm install
+cp .env.example .env
+```
 
-### Pending
+### Compile & Run Tests
 
-- Final smart contract interface specification
-- Smart contract deployment on Sepolia
-- Blockchain read and write integration
-- On-chain membership verification
-- Transaction confirmation and event handling
-- End-to-end integration testing
+```bash
+npm run compile
+npm test
+npm run coverage
+```
 
-### Demo Mode
+### Run Local Demo Environment
 
-The current frontend uses simulated treasury and proposal data. Wallet connection is real, but DAO operations do not send blockchain transactions or transfer ETH. Simulated data resets when the page is refreshed.
+Open three terminals inside `contracts/`:
+
+```bash
+# Terminal 1 — start local Hardhat blockchain (20 pre-funded accounts)
+npm run node
+
+# Terminal 2 — deploy MicroDAO, seed 1 ETH treasury, and generate contracts/exports/*
+npm run deploy:local
+
+# Terminal 3 — (optional) start auto-executor keeper for approved proposals
+npm run keeper:local
+```
+
+### Deploy to Sepolia Testnet
+
+Fill in `SEPOLIA_RPC_URL`, `DEPLOYER_PRIVATE_KEY`, `INITIAL_MEMBERS`, and (optionally) `ETHERSCAN_API_KEY` in `contracts/.env`, then run:
+
+```bash
+npm run deploy:sepolia
+npm run keeper:sepolia   # optional auto-executor for approved proposals
+```
+
+## Additional Documentation
+
+- Frontend integration (`ethers.js` v6): [`docs/backend-handoff.md`](docs/backend-handoff.md)
+- Backend testing & demo checklist: [`docs/BE-testing-guide.md`](docs/BE-testing-guide.md)
+>>>>>>> origin/main
