@@ -1,86 +1,133 @@
-import { getMockProposalStatus } from './util/proposal';
-import { useState, useEffect } from 'react';
+
+import { useState, useEffect, useRef } from 'react';
+
 import {
   connectWallet,
   getCurrentWalletConnected
 } from './util/wallet';
 
-import './App.css';
-import WalletConnect from './components/WalletConnect';
-
 import {
-  mockTreasuryBalance,
-  mockMemberCount,
-  mockProposals,
-  mockVotingDuration
-} from './data/mockData';
+  getDashboardData,
+  deposit,
+  createProposal,
+  vote,
+  executeProposal,
+  decodeDaoError
+} from './util/interact';
 
+import { NETWORK_NAME } from './util/network';
+
+import './App.css';
+
+import WalletConnect from './components/WalletConnect';
 import TreasuryDashboard from './components/TreasuryDashboard';
 import ProposalList from './components/ProposalList';
-
 import CreateProposal from './components/CreateProposal';
 import DepositForm from './components/DepositForm';
 
-import { ethToWei, weiToEth } from './util/amount';
-
 function App() {
+
+  // ==========================================
+  // 1. Wallet state
+  // ==========================================
 
   const [walletAddress, setWalletAddress] = useState("");
   const [isCorrectNetwork, setIsCorrectNetwork] = useState(false);
   const [status, setStatus] = useState("Checking wallet...");
 
-  const [treasuryBalance, setTreasuryBalance] =
-    useState(mockTreasuryBalance);
+  // ==========================================
+  // 2. Blockchain data
+  // ==========================================
 
-  const [proposals, setProposals] =
-    useState(mockProposals);
+  const [dashboardData, setDashboardData] = useState(null);
+  const [dataWallet, setDataWallet] = useState(null);
+  const [dataVersion, setDataVersion] = useState(-1);
+  const [refreshVersion, setRefreshVersion] = useState(0);
 
-  // const [memberCount, setMemberCount] =
-  //   useState(mockMemberCount);
-  const memberCount = mockMemberCount;
-  const requiredApprovals = Math.floor(memberCount / 2) + 1;
+  const [loadError, setLoadError] = useState("");
+
+  const treasuryBalance =
+    dashboardData?.treasuryBalance ?? "—";
+
+  const proposals =
+    dashboardData?.proposals ?? [];
+
+  const memberCount =
+    dashboardData?.memberCount ?? "—";
+
+  const requiredApprovals =
+    dashboardData?.requiredApprovals ?? "—";
+
+  const activeProposalCount =
+    dashboardData?.activeProposalCount ?? "—";
+
+  const isCurrentData =
+    dashboardData !== null &&
+    dataWallet === walletAddress &&
+    dataVersion === refreshVersion;
+
+  const isMember =
+    isCurrentData && dashboardData.isMember;
+
+  // ==========================================
+  // 3. UI and transaction state
+  // ==========================================
 
   const [activeForm, setActiveForm] = useState(null);
 
   const [actionMessage, setActionMessage] = useState("");
 
+  const [isTransacting, setIsTransacting] = useState(false);
+
+  const [transactionHash, setTransactionHash] = useState("");
+
+  // Prevent duplicate transaction submissions.
+  const transactionLock = useRef(false);
+
   const [currentTime, setCurrentTime] = useState(
     () => Math.floor(Date.now() / 1000)
   );
 
+  // ==========================================
+  // 4. Permissions
+  // ==========================================
+
+  const canInteract =
+    Boolean(walletAddress) &&
+    isCorrectNetwork &&
+    isCurrentData &&
+    !loadError &&
+    !isTransacting;
+
+  const canParticipate =
+    canInteract && isMember;
+
+  // Do not display another account's voting records
+  // when switching between MetaMask accounts.
+
+  const displayProposals = proposals.map(proposal => ({
+    ...proposal,
+    hasVoted:
+      dataWallet === walletAddress && proposal.hasVoted
+  }));
+
+  // ==========================================
+  // 5. Countdown timer
+  // ==========================================
+
   useEffect(() => {
     const timer = setInterval(() => {
-      setCurrentTime(Math.floor(Date.now() / 1000));
+      setCurrentTime(
+        Math.floor(Date.now() / 1000)
+      );
     }, 1000);
 
     return () => clearInterval(timer);
   }, []);
 
-  const displayProposals = proposals.map(proposal => ({
-    ...proposal,
-
-    status: getMockProposalStatus(
-      proposal,
-      requiredApprovals,
-      currentTime
-    ),
-
-    hasVoted: proposal.voters.includes(
-      walletAddress.toLowerCase()
-    )
-  }));
-
-  const activeProposalCount = displayProposals.filter(
-    proposal => proposal.status === "Active"
-  ).length;
-
-  // Temporary membership assumption for demo mode.
-  // Replace with on-chain membership verification.
-  const isMember = Boolean(walletAddress);
-
-  const canInteract = Boolean(walletAddress) && isCorrectNetwork;
-
-  const canParticipate = canInteract && isMember;
+  // ==========================================
+  // 6. Wallet connection and listeners
+  // ==========================================
 
   useEffect(() => {
 
@@ -100,13 +147,11 @@ function App() {
 
     const provider = window.ethereum;
 
-    // when either occurs, refreshWallet() is triggered
     if (provider) {
       provider.on("accountsChanged", refreshWallet);
       provider.on("chainChanged", refreshWallet);
     }
 
-    // clean up extra listeners
     return () => {
       active = false;
 
@@ -114,6 +159,7 @@ function App() {
         provider.removeListener(
           "accountsChanged", refreshWallet
         );
+
         provider.removeListener(
           "chainChanged", refreshWallet
         );
@@ -130,184 +176,210 @@ function App() {
     setStatus(info.status);
   };
 
-  const handleVote = (proposalId, support) => {
-    if (!canParticipate) {
-      setActionMessage(
-        "You must be a DAO member connected to the correct network."
-      );
-      return;
-    }
+  // ==========================================
+  // 7. Load and refresh blockchain data
+  // ==========================================
 
-    const voter = walletAddress.toLowerCase();
+  useEffect(() => {
 
-    const proposal = proposals.find(
-      item => item.id === proposalId
-    );
+    let active = true;
+    let loading = false;
 
-    const now = Math.floor(Date.now() / 1000);
+    const loadDashboard = async () => {
 
-    if (
-      !proposal ||
-      getMockProposalStatus(
-        proposal, requiredApprovals, now
-      ) !== "Active"
-    ) {
-      setActionMessage("This proposal is not active.");
-      return;
-    }
+      // Avoid overlapping RPC requests.
+      if (loading) return;
 
-    if (proposal.voters.includes(voter)) {
-      setActionMessage("You have already voted.");
-      return;
-    }
+      loading = true;
 
-    setProposals(previousProposals =>
-      previousProposals.map(item => {
-        if (
-          item.id !== proposalId ||
-          getMockProposalStatus(
-            item, requiredApprovals, now
-          ) !== "Active" ||
-          item.voters.includes(voter)
-        ) {
-          return item;
+      try {
+        const data = await getDashboardData(walletAddress);
+
+        if (active) {
+          setDashboardData(data);
+          setDataWallet(walletAddress);
+          setDataVersion(refreshVersion);
+          setLoadError("");
         }
 
-        return {
-          ...item,
-          votesFor: item.votesFor + (support ? 1 : 0),
-          votesAgainst: item.votesAgainst + (support ? 0 : 1),
-          voters: [...item.voters, voter]
-        };
-      })
-    );
+      } catch (error) {
+
+        if (active) {
+          setLoadError(decodeDaoError(error));
+        }
+
+      } finally {
+        loading = false;
+      }
+    };
+
+    // Load immediately.
+    loadDashboard();
+
+    // Refresh every 10 seconds.
+    const timer = setInterval(loadDashboard, 10000);
+
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+
+  }, [walletAddress, isCorrectNetwork, refreshVersion]);
+
+  // Request an immediate dashboard refresh.
+  const refreshDashboard = () => {
+    setRefreshVersion(previous => previous + 1);
+  };
+
+  // ==========================================
+  // 8. Shared transaction handler
+  // ==========================================
+
+  const runTransaction = async (
+    transactionFunction,
+    successMessage,
+    requiresMembership = true,
+    closeForm = false
+  ) => {
+
+    if (transactionLock.current) {
+      return;
+    }
+
+    const permitted = requiresMembership
+      ? canParticipate
+      : canInteract;
+
+    if (!permitted) {
+      setActionMessage(
+        requiresMembership
+          ? "DAO membership and the correct network are required."
+          : "Connect your wallet to the correct network first."
+      );
+
+      return;
+    }
+
+    transactionLock.current = true;
+
+    setIsTransacting(true);
+    setTransactionHash("");
 
     setActionMessage(
-      `Vote ${support ? "For" : "Against"} recorded (simulation).`
-    );
-  };
-
-  const handleExecute = (proposalId) => {
-    if (!canInteract) {
-      setActionMessage("Connect your wallet to Sepolia first.");
-      return;
-    }
-
-    const proposal = proposals.find(
-      item => item.id === proposalId
+      "Please confirm the transaction in MetaMask."
     );
 
-    if (!proposal) {
-      setActionMessage("Proposal not found.");
-      return;
-    }
+    try {
 
-    if (
-      getMockProposalStatus(
-        proposal,
-        requiredApprovals,
-        Math.floor(Date.now() / 1000)
-      ) !== "Approved"
-    ) {
+      await transactionFunction((hash) => {
+
+        setTransactionHash(hash);
+
+        setActionMessage(
+          "Transaction submitted. Waiting for blockchain confirmation..."
+        );
+
+      });
+
+      setActionMessage(successMessage);
+
+      if (closeForm) {
+        setActiveForm(null);
+      }
+
+      // Fetch the new blockchain state.
+      refreshDashboard();
+
+    } catch (error) {
+
       setActionMessage(
-        "Only approved proposals can be executed."
+        `Transaction failed: ${decodeDaoError(error)}`
       );
-      return;
+
+      // Refresh in case blockchain state has changed.
+      refreshDashboard();
+
+    } finally {
+
+      transactionLock.current = false;
+
+      setIsTransacting(false);
+
     }
+  };
 
-    const balanceWei = ethToWei(treasuryBalance);
-    const amountWei = ethToWei(proposal.amount);
+  // ==========================================
+  // 9. DAO action handlers
+  // ==========================================
 
-    if (amountWei > balanceWei) {
-      setActionMessage("Insufficient treasury funds.");
-      return;
-    }
+  const handleDeposit = async (amount) => {
 
-    setTreasuryBalance(
-      weiToEth(balanceWei - amountWei)
-    );
+    await runTransaction(
+      onSubmitted => deposit(
+        amount,
+        onSubmitted
+      ),
 
-    setProposals(previousProposals =>
-      previousProposals.map(item =>
-        item.id === proposalId
-          ? {
-            ...item,
-            status: "Executed"
-          }
-          : item
-      )
-    );
+      `${amount} ETH deposited successfully.`,
 
-    setActionMessage(
-      `Proposal #${proposalId} executed successfully (simulation).`
+      true,
+      true
     );
   };
 
-  const handleCreateProposal = (proposalData) => {
-    if (!canParticipate) {
-      setActionMessage(
-        "You must be a DAO member connected to the correct network."
-      );
-      return;
-    }
+  const handleCreateProposal = async (proposalData) => {
 
-    setProposals(previousProposals => {
-      const nextId = previousProposals.reduce(
-        (maxId, proposal) =>
-          Math.max(maxId, proposal.id),
-        -1
-      ) + 1;
+    await runTransaction(
+      onSubmitted => createProposal(
+        proposalData.recipient,
+        proposalData.amount,
+        proposalData.description,
+        onSubmitted
+      ),
 
-      const newProposal = {
-        id: nextId,
-        description: proposalData.description,
-        recipient: proposalData.recipient,
-        amount: proposalData.amount,
-        votesFor: 0,
-        votesAgainst: 0,
-        status: "Active",
-        deadline: Math.floor(Date.now() / 1000)
-          + mockVotingDuration,
-        voters: []
-      };
+      "Proposal created successfully.",
 
-      return [
-        ...previousProposals,
-        newProposal
-      ];
-    });
-
-    setActiveForm(null);
-    setActionMessage("Proposal created successfully (simulation).");
-  };
-
-  const handleDeposit = (amount) => {
-    if (!canParticipate) {
-      setActionMessage(
-        "You must be a DAO member connected to the correct network."
-      );
-      return;
-    }
-
-    const depositWei = ethToWei(amount);
-
-    setTreasuryBalance(previousBalance => {
-      const balanceWei = ethToWei(previousBalance);
-
-      return weiToEth(balanceWei + depositWei);
-    });
-
-    setActiveForm(null);
-
-    setActionMessage(
-      `${amount} ETH deposited successfully (simulation).`
+      true,
+      true
     );
   };
+
+  const handleVote = async (proposalId, support) => {
+
+    await runTransaction(
+      onSubmitted => vote(
+        proposalId,
+        support,
+        onSubmitted
+      ),
+
+      `Vote ${support ? "For" : "Against"} recorded successfully.`
+    );
+  };
+
+  const handleExecute = async (proposalId) => {
+
+    await runTransaction(
+      onSubmitted => executeProposal(
+        proposalId,
+        onSubmitted
+      ),
+
+      `Proposal #${proposalId} executed successfully.`,
+
+      false
+    );
+  };
+
+  // ==========================================
+  // 10. Render website
+  // ==========================================
 
   return (
     <div className="app">
 
       <header className="app-header">
+
         <div className="brand">
           <h1>MicroDAO</h1>
           <p>Decentralized Club Treasury Management</p>
@@ -318,24 +390,59 @@ function App() {
           isCorrectNetwork={isCorrectNetwork}
           onConnect={connectWalletPressed}
         />
+
       </header>
 
       <p className="status-message">{status}</p>
 
       {walletAddress && isCorrectNetwork && (
         <p className="membership-status">
-          {isMember
-            ? "DAO Member (Demo)"
-            : "Not a registered DAO member"}
+
+          {!isCurrentData || loadError
+            ? "Membership not yet verified"
+            : isMember
+              ? "Registered DAO Member"
+              : "Not a registered DAO member"}
+
         </p>
       )}
 
       <main>
+
         <h2>DAO Dashboard</h2>
 
         <p className="demo-notice">
-          Demo mode — treasury and proposals use simulated data.
+          Blockchain network: {NETWORK_NAME}
         </p>
+
+        {!dashboardData && !loadError && (
+          <p role="status">
+            Loading blockchain data...
+          </p>
+        )}
+
+        {loadError && (
+          <div className="action-message" role="alert">
+
+            <span>
+              Unable to load blockchain data: {loadError}
+            </span>
+
+            <button
+              className="secondary-button"
+              onClick={refreshDashboard}
+            >
+              Retry
+            </button>
+
+          </div>
+        )}
+
+        {dashboardData && loadError && (
+          <p className="proposal-note">
+            Displayed data may be outdated.
+          </p>
+        )}
 
         <TreasuryDashboard
           treasuryBalance={treasuryBalance}
@@ -345,6 +452,7 @@ function App() {
         />
 
         <div className="dashboard-actions">
+
           <button
             disabled={!canParticipate}
             onClick={() =>
@@ -375,23 +483,60 @@ function App() {
               ? "Cancel Deposit"
               : "Deposit ETH"}
           </button>
-        </div>
 
+          <button
+            className="secondary-button"
+            onClick={refreshDashboard}
+            disabled={isTransacting}
+          >
+            Refresh
+          </button>
+
+        </div>
 
         {actionMessage && (
           <div
             className="action-message"
             role="status"
           >
-            <span>{actionMessage}</span>
 
-            <button
-              type="button"
-              className="dismiss-message"
-              onClick={() => setActionMessage("")}
-            >
-              ×
-            </button>
+            <div>
+
+              <span>{actionMessage}</span>
+
+              {transactionHash &&
+                NETWORK_NAME === "Sepolia" && (
+                  <p className="transaction-link">
+
+                    <a
+                      href={
+                        `https://sepolia.etherscan.io/tx/${transactionHash}`
+                      }
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      View transaction on Etherscan
+                    </a>
+
+                  </p>
+                )
+              }
+
+            </div>
+
+            {!isTransacting && (
+              <button
+                type="button"
+                className="dismiss-message"
+                onClick={() => {
+                  setActionMessage("");
+                  setTransactionHash("");
+                }}
+              >
+                ×
+              </button>
+            )}
+
           </div>
         )}
 
@@ -409,21 +554,22 @@ function App() {
           />
         )}
 
-        <ProposalList
-          proposals={displayProposals}
-          canInteract={canInteract}
-          canParticipate={canParticipate}
-          requiredApprovals={requiredApprovals}
-          currentTime={currentTime}
-          onVote={handleVote}
-          onExecute={handleExecute}
-        />
+        {dashboardData && (
+          <ProposalList
+            proposals={displayProposals}
+            canInteract={canInteract}
+            canParticipate={canParticipate}
+            requiredApprovals={requiredApprovals}
+            currentTime={currentTime}
+            onVote={handleVote}
+            onExecute={handleExecute}
+          />
+        )}
+
       </main>
 
     </div>
   );
-
-
 }
 
 export default App;

@@ -470,3 +470,21 @@ main {
     color: #475569;
     font-weight: 500;
 }
+
+/* Blockchain transaction feedback */
+
+.transaction-link {
+    margin-top: 8px;
+    margin-bottom: 0;
+    font-size: 13px;
+}
+
+.transaction-link a {
+    color: #2563eb;
+    text-decoration: underline;
+    overflow-wrap: anywhere;
+}
+
+.transaction-link a:hover {
+    color: #1d4ed8;
+}
