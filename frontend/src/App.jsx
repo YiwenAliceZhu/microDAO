@@ -397,14 +397,14 @@ function App() {
 
         {activeForm === "proposal" && (
           <CreateProposal
-            canInteract={canInteract}
+            canInteract={canParticipate}
             onCreateProposal={handleCreateProposal}
           />
         )}
 
         {activeForm === "deposit" && (
           <DepositForm
-            canInteract={canInteract}
+            canInteract={canParticipate}
             onDeposit={handleDeposit}
           />
         )}
