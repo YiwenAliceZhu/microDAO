@@ -1,0 +1,495 @@
+.app {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.brand h1 {
+  font-size: 28px;
+  margin: 0;
+}
+
+.brand p {
+  color: #64748b;
+  font-size: 14px;
+  margin: 6px 0 0;
+}
+
+.wallet-connect {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.network-correct {
+  color: #15803d;
+  background-color: #dcfce7;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.wallet-connect .network-wrong {
+  color: #b91c1c;
+  background-color: #fee2e2;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.wallet-connect .network-wrong:hover {
+  background-color: #fecaca;
+}
+
+button {
+  background-color: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 20px;
+  font-size: 14px;
+}
+
+button:hover {
+  background-color: #1d4ed8;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.status-message {
+  font-size: 14px;
+  color: #64748b;
+  text-align: right;
+}
+
+main {
+  margin-top: 32px;
+}
+
+.treasury-dashboard {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));  gap: 20px;
+  margin: 24px 0 32px;
+}
+
+.stat-card {
+  background-color: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+.stat-label {
+  color: #64748b;
+  font-size: 14px;
+  margin: 0 0 12px;
+}
+
+.stat-value {
+  color: #1f2937;
+  font-size: 28px;
+  margin: 0;
+}
+
+@media (max-width: 700px) {
+  .treasury-dashboard {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Proposal list */
+
+.proposals-section {
+  margin-top: 32px;
+}
+
+.proposals-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.proposal-count {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.proposal-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 24px;
+}
+
+.filter-button {
+  background-color: white;
+  color: #64748b;
+  border: 1px solid #e2e8f0;
+  padding: 8px 16px;
+}
+
+.filter-button:hover {
+  background-color: #eff6ff;
+  color: #2563eb;
+}
+
+.filter-selected {
+  background-color: #2563eb;
+  color: white;
+  border-color: #2563eb;
+}
+
+.filter-selected:hover {
+  background-color: #1d4ed8;
+  color: white;
+}
+
+.proposal-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.empty-state {
+  padding: 40px;
+  text-align: center;
+  color: #64748b;
+  background-color: white;
+  border: 1px dashed #cbd5e1;
+  border-radius: 12px;
+}
+
+/* Individual proposal card */
+
+.proposal-card {
+  background-color: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 24px;
+}
+
+.proposal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.proposal-id,
+.proposal-label {
+  font-size: 13px;
+  color: #64748b;
+}
+
+.proposal-status {
+  font-size: 12px;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-weight: 600;
+}
+
+.status-active {
+  background-color: #dcfce7;
+  color: #15803d;
+}
+
+.status-approved {
+  background-color: #dbeafe;
+  color: #1d4ed8;
+}
+
+.status-rejected {
+  background-color: #fee2e2;
+  color: #b91c1c;
+}
+
+.status-executed {
+  background-color: #f1f5f9;
+  color: #475569;
+}
+
+.proposal-card h3 {
+  margin: 20px 0;
+  overflow-wrap: anywhere;
+}
+
+.proposal-amount {
+  margin: 6px 0 20px;
+  font-size: 26px;
+}
+
+.proposal-recipient {
+  display: flex;
+  justify-content: space-between;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.voting-section {
+  margin: 20px 0;
+  padding-top: 20px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.vote-count {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.votes-for {
+  color: #15803d;
+}
+
+.votes-against {
+  color: #b91c1c;
+}
+
+.vote-bar {
+  display: flex;
+  height: 8px;
+  background-color: #e2e8f0;
+  border-radius: 8px;
+  overflow: hidden;
+  margin-top: 12px;
+}
+
+.vote-bar-for {
+  background-color: #16a34a;
+}
+
+.vote-bar-against {
+  background-color: #dc2626;
+}
+
+.vote-summary {
+  font-size: 12px;
+  color: #64748b;
+  text-align: center;
+}
+
+.proposal-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.proposal-actions button {
+  flex: 1;
+}
+
+.vote-for-button {
+  background-color: #f0fdf4;
+  color: #15803d;
+  border: 1px solid #86efac;
+}
+
+.vote-for-button:hover:not(:disabled) {
+  background-color: #dcfce7;
+}
+
+.vote-against-button {
+  background-color: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fca5a5;
+}
+
+.vote-against-button:hover:not(:disabled) {
+  background-color: #fee2e2;
+}
+
+.proposal-note,
+.execution-note {
+  font-size: 13px;
+  color: #64748b;
+}
+
+.execute-button {
+  width: 100%;
+}
+
+@media (max-width: 700px) {
+  .proposal-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Dashboard actions */
+
+.dashboard-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.secondary-button {
+  background-color: white;
+  color: #2563eb;
+  border: 1px solid #2563eb;
+}
+
+.secondary-button:hover:not(:disabled) {
+  background-color: #eff6ff;
+}
+
+.demo-notice {
+  font-size: 13px;
+  color: #64748b;
+}
+
+/* DAO forms */
+
+.dao-form {
+  background-color: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 32px;
+  max-width: 640px;
+}
+
+.dao-form h3 {
+  margin-top: 0;
+  margin-bottom: 20px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.form-group label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #374151;
+}
+
+.form-group input,
+.form-group textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 14px;
+  color: #1f2937;
+  background-color: white;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+  outline: 2px solid #93c5fd;
+  border-color: #2563eb;
+}
+
+.form-group textarea {
+  resize: vertical;
+}
+
+.form-description {
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.form-error {
+  color: #b91c1c;
+  background-color: #fef2f2;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.dao-form button[type="submit"] {
+  width: 100%;
+}
+
+.action-message {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    background-color: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #1e40af;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    margin-bottom: 24px;
+}
+
+.dismiss-message {
+    background: transparent;
+    color: #1e40af;
+    padding: 0 6px;
+    font-size: 20px;
+}
+
+.dismiss-message:hover {
+    background-color: #dbeafe;
+}
+
+/* Voting deadline and approval threshold */
+
+.proposal-deadline {
+    background-color: #eff6ff;
+    color: #1e40af;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    margin-top: 16px;
+    font-variant-numeric: tabular-nums;
+}
+
+.approval-reached {
+    color: #15803d;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.approval-pending {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.membership-status {
+    text-align: right;
+    font-size: 13px;
+    color: #475569;
+    font-weight: 500;
+}
+
+/* Blockchain transaction feedback */
+
+.transaction-link {
+    margin-top: 8px;
+    margin-bottom: 0;
+    font-size: 13px;
+}
+
+.transaction-link a {
+    color: #2563eb;
+    text-decoration: underline;
+    overflow-wrap: anywhere;
+}
+
+.transaction-link a:hover {
+    color: #1d4ed8;
+}

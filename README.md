@@ -16,8 +16,9 @@ MicroDAO is a decentralized application (DApp) that enables club members to coll
 
 ## Technology Stack
 
-- **Frontend**: React, JavaScript, `ethers.js` v6, MetaMask
+- **Frontend**: React, Vite, JavaScript, HTML, CSS 
 - **Backend / Smart Contracts**: Solidity `0.8.24`, Hardhat, TypeScript, OpenZeppelin `ReentrancyGuard`
+- **Blockchain Integration**: `ethers.js` v6, Alchemy, MetaMask
 - **Networks**: Local Hardhat Node (development/testing) & Ethereum Sepolia Testnet (demo)
 - **Version Control**: Git and GitHub
 
@@ -35,7 +36,45 @@ MicroDAO is a decentralized application (DApp) that enables club members to coll
 - `frontend-dev`: Frontend and blockchain integration
 - `backend-dev`: Smart contract, testing, deployment, and keeper development
 
+## Prerequisites
+
+- Node.js and npm
+- MetaMask browser extension
+- Ethereum Sepolia test network
+
+## Getting Started (Frontend)
+
+### Run the Frontend
+
+1. Clone the repository.
+2. Navigate to the `frontend/` directory.
+3. Install dependencies:
+
+    ```bash
+    npm install
+    ```
+
+4. Start the development server:
+
+    ```bash
+    npm run dev
+    ```
+
+5. Open the local URL displayed in the terminal.
+6. Connect MetaMask and select the Ethereum Sepolia network.
+
+### Environment Configuration
+
+Copy `frontend/.env.example` to `frontend/.env` and configure the following variables when the smart contract is deployed:
+
+- `VITE_ALCHEMY_URL`
+- `VITE_CONTRACT_ADDRESS`
+
+The current frontend prototype does not require a deployed smart contract.
+
 ## Getting Started (Backend)
+
+### Installation and Configuration
 
 ```bash
 cd contracts
@@ -75,5 +114,8 @@ npm run deploy:sepolia
 npm run keeper:sepolia   # optional auto-executor for approved proposals
 ```
 
+## Additional Documentation
+
 - Frontend integration (`ethers.js` v6): [`docs/backend-handoff.md`](docs/backend-handoff.md)
 - Backend testing & demo checklist: [`docs/BE-testing-guide.md`](docs/BE-testing-guide.md)
+>>>>>>> origin/main
