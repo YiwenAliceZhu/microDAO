@@ -39,12 +39,17 @@
   font-size: 13px;
 }
 
-.network-wrong {
+.wallet-connect .network-wrong {
   color: #b91c1c;
   background-color: #fee2e2;
   padding: 6px 10px;
   border-radius: 6px;
   font-size: 13px;
+  cursor: pointer;
+}
+
+.wallet-connect .network-wrong:hover {
+  background-color: #fecaca;
 }
 
 button {

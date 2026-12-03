@@ -3,23 +3,26 @@ import { NETWORK_NAME } from '../util/network';
 function WalletConnect({
     walletAddress,
     isCorrectNetwork,
-    onConnect
+    onConnect,
+    onSwitchNetwork
 }) {
     return (
         <div className="wallet-connect">
 
             {walletAddress && (
-                <span
-                    className={
-                        isCorrectNetwork
-                            ? "network-correct"
-                            : "network-wrong"
-                    }
-                >
-                    {isCorrectNetwork
-                        ? NETWORK_NAME
-                        : "Wrong Network"}
-                </span>
+                isCorrectNetwork ? (
+                    <span className="network-correct">
+                        {NETWORK_NAME}
+                    </span>
+                ) : (
+                    <button
+                        type="button"
+                        className="network-wrong"
+                        onClick={onSwitchNetwork}
+                    >
+                        Switch to {NETWORK_NAME}
+                    </button>
+                )
             )}
 
             <button onClick={onConnect}>

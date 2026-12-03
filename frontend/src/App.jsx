@@ -3,7 +3,8 @@ import { useState, useEffect, useRef } from 'react';
 
 import {
   connectWallet,
-  getCurrentWalletConnected
+  getCurrentWalletConnected,
+  switchNetwork
 } from './util/wallet';
 
 import {
@@ -170,6 +171,14 @@ function App() {
 
   const connectWalletPressed = async () => {
     const info = await connectWallet();
+
+    setWalletAddress(info.address);
+    setIsCorrectNetwork(info.isCorrectNetwork);
+    setStatus(info.status);
+  };
+
+  const switchNetworkPressed = async () => {
+    const info = await switchNetwork();
 
     setWalletAddress(info.address);
     setIsCorrectNetwork(info.isCorrectNetwork);
@@ -389,6 +398,7 @@ function App() {
           walletAddress={walletAddress}
           isCorrectNetwork={isCorrectNetwork}
           onConnect={connectWalletPressed}
+          onSwitchNetwork={switchNetworkPressed}
         />
 
       </header>
