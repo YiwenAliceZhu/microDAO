@@ -65,12 +65,12 @@ MicroDAO is a decentralized application (DApp) that enables club members to coll
 
 ### Environment Configuration
 
-Copy `frontend/.env.example` to `frontend/.env` and configure the following variables when the smart contract is deployed:
+Copy `frontend/.env.example` to `frontend/.env` and configure the target network and deployed contract:
 
+- `VITE_CHAIN_ID` (`11155111` for Sepolia, `31337` for local Hardhat)
+- `VITE_NETWORK_NAME` (`Sepolia` or `Hardhat Local`)
 - `VITE_ALCHEMY_URL`
 - `VITE_CONTRACT_ADDRESS`
-
-The current frontend prototype does not require a deployed smart contract.
 
 ## Getting Started (Backend)
 
@@ -118,4 +118,3 @@ npm run keeper:sepolia   # optional auto-executor for approved proposals
 
 - Frontend integration (`ethers.js` v6): [`docs/backend-handoff.md`](docs/backend-handoff.md)
 - Backend testing & demo checklist: [`docs/BE-testing-guide.md`](docs/BE-testing-guide.md)
->>>>>>> origin/main
