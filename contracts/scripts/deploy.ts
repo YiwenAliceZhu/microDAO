@@ -9,7 +9,6 @@ async function main() {
   const deployer = signers[0];
   const isLocal = network.name === "localhost" || network.name === "hardhat";
 
-  // 1. Parse and validate environment inputs upfront
   const envMembers = (process.env.INITIAL_MEMBERS || "")
     .split(",")
     .map((addr) => addr.trim())
@@ -39,7 +38,6 @@ async function main() {
     throw new Error("INITIAL_TREASURY_ETH cannot be negative.");
   }
 
-  // 2. Deploy contract
   console.log(`Deploying MicroDAO to ${network.name} with deployer ${deployer.address}...`);
   console.log(`Members (${members.length}):`, members);
   console.log(`Voting duration: ${votingDuration}s`);
@@ -52,7 +50,7 @@ async function main() {
   const chainId = Number((await ethers.provider.getNetwork()).chainId);
   console.log(`MicroDAO deployed at: ${address} (chainId: ${chainId})`);
 
-  // 3. Export ABI & deployment metadata before optional seeding or verification
+  // Write ABI and deployment metadata before optional seeding or verification
   fs.mkdirSync(EXPORTS_DIR, { recursive: true });
   const artifact = await artifacts.readArtifact("MicroDAO");
   fs.writeFileSync(
@@ -77,13 +75,11 @@ async function main() {
   fs.writeFileSync(deploymentsPath, JSON.stringify(deployments, null, 2) + "\n");
   console.log(`Exported ABI & deployment metadata to ${EXPORTS_DIR}`);
 
-  // 4. Optional initial treasury deposit when deployer is a registered member
   if (initialTreasuryWei > 0n && (await dao.isMember(deployer.address))) {
     await (await dao.deposit({ value: initialTreasuryWei })).wait();
     console.log(`Seeded treasury with ${initialTreasuryStr} ETH`);
   }
 
-  // 5. Optional Etherscan verification on Sepolia
   if (network.name === "sepolia" && process.env.ETHERSCAN_API_KEY) {
     console.log("Waiting for block confirmations before Etherscan verification...");
     await dao.deploymentTransaction()?.wait(5);

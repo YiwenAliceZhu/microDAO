@@ -66,7 +66,6 @@ interface IMicroDAO {
 
     function isMember(address account) external view returns (bool);
 
-    // Extended read-only helpers for frontend & keeper
     function hasVoted(uint256 proposalId, address voter) external view returns (bool);
 
     function getProposalStatus(uint256 proposalId) external view returns (ProposalStatus);

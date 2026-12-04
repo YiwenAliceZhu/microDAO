@@ -117,8 +117,8 @@ describe("MicroDAO", function () {
     });
   });
 
-  describe("Required Spec Test Cases (1–8)", function () {
-    it("1. Authorized member creates a proposal -> stored and retrievable", async function () {
+  describe("Proposals, Voting, and Execution", function () {
+    it("allows a registered member to create a proposal and blocks non-members", async function () {
       const { dao, members, outsider, recipient } = await deployFixture(3);
       const tx = await dao
         .connect(members[0])
@@ -146,7 +146,7 @@ describe("MicroDAO", function () {
       ).to.be.revertedWithCustomError(dao, "NotMember");
     });
 
-    it("2. Unauthorized wallet attempts to vote -> transaction is rejected", async function () {
+    it("rejects votes from unregistered wallets", async function () {
       const { dao, members, outsider, recipient } = await deployFixture(3);
       await createAndVote(dao, members[0], recipient.address, eth("0.5"), "Event budget");
 
@@ -156,7 +156,7 @@ describe("MicroDAO", function () {
       );
     });
 
-    it("3. Member votes twice -> second vote is rejected", async function () {
+    it("rejects duplicate votes from the same member", async function () {
       const { dao, members, recipient } = await deployFixture(3);
       await createAndVote(dao, members[0], recipient.address, eth("0.5"), "Venue deposit");
 
@@ -171,7 +171,7 @@ describe("MicroDAO", function () {
       );
     });
 
-    it("4. Proposal receives enough approval votes -> status becomes Approved after deadline", async function () {
+    it("marks a proposal Approved after the deadline once majority yes votes are reached", async function () {
       const { dao, members, recipient } = await deployFixture(4); // 4 members -> requires 3 (> 50%)
       await createAndVote(dao, members[0], recipient.address, eth("1.0"), "Lab hardware", [
         members[0],
@@ -191,7 +191,7 @@ describe("MicroDAO", function () {
       expect(await dao.getProposalStatus(0)).to.equal(1); // Approved after deadline
     });
 
-    it("5. Approved proposal is executed -> ETH transfers to recipient (permissionless)", async function () {
+    it("transfers ETH to the recipient when an approved proposal is executed", async function () {
       const { dao, members, outsider, recipient } = await deployFixture(3);
       await dao.connect(members[0]).deposit({ value: eth("2.0") });
       await createAndVote(
@@ -215,7 +215,7 @@ describe("MicroDAO", function () {
       expect(await dao.getProposalStatus(0)).to.equal(3); // Executed
     });
 
-    it("6. Proposal lacks sufficient approvals (including 50% tie) -> cannot be executed", async function () {
+    it("prevents execution when approvals do not exceed half of registered members", async function () {
       const { dao, members, recipient } = await deployFixture(4); // 4 members -> requires 3
       await dao.connect(members[0]).deposit({ value: eth("2.0") });
       await createAndVote(
@@ -232,7 +232,7 @@ describe("MicroDAO", function () {
       await expect(dao.executeProposal(0)).to.be.revertedWithCustomError(dao, "QuorumNotReached");
     });
 
-    it("7. Treasury has insufficient ETH -> execution fails safely and can retry after top-up", async function () {
+    it("reverts safely when treasury balance is insufficient and allows retry after top-up", async function () {
       const { dao, members, recipient } = await deployFixture(3);
       await dao.connect(members[0]).deposit({ value: eth("0.5") });
       await createAndVote(
@@ -258,7 +258,7 @@ describe("MicroDAO", function () {
       );
     });
 
-    it("8. Already-executed proposal is triggered again -> duplicate transfer is prevented", async function () {
+    it("prevents duplicate execution of an already-executed proposal", async function () {
       const { dao, members, recipient } = await deployFixture(3);
       await dao.connect(members[0]).deposit({ value: eth("2.0") });
       await createAndVote(

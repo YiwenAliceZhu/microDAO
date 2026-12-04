@@ -12,10 +12,7 @@ export interface KeeperOptions {
   log?: (msg: string) => void;
 }
 
-/**
- * Scans all proposals and executes any that are Approved and coverable by the treasury.
- * Exported so automated tests can verify keeper behavior directly.
- */
+// Execute any approved proposals that the treasury can currently fund.
 export async function executeApprovedProposals(
   dao: MicroDAO,
   options: KeeperOptions = {}

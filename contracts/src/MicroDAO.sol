@@ -4,11 +4,6 @@ pragma solidity ^0.8.24;
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 import {IMicroDAO} from "./interfaces/IMicroDAO.sol";
 
-/**
- * @title MicroDAO
- * @notice Minimal decentralized club treasury with fixed membership, one-member-one-vote
- *         proposals, strict majority (>50% of all members) approval, and deadline-gated payouts.
- */
 contract MicroDAO is IMicroDAO, ReentrancyGuard {
     struct Proposal {
         address recipient;
@@ -20,7 +15,7 @@ contract MicroDAO is IMicroDAO, ReentrancyGuard {
         bool executed;
     }
 
-    // Custom errors (mapped to UI messages in exports/errorMessages.json)
+    // Custom errors
     error NotMember();
     error ZeroDeposit();
     error InvalidRecipient();
@@ -56,10 +51,6 @@ contract MicroDAO is IMicroDAO, ReentrancyGuard {
         _;
     }
 
-    /**
-     * @param initialMembers Fixed list of authorized member wallet addresses.
-     * @param _votingDuration Fixed voting duration (in seconds) per proposal.
-     */
     constructor(address[] memory initialMembers, uint256 _votingDuration) {
         if (initialMembers.length == 0) revert EmptyMemberList();
         if (_votingDuration == 0) revert InvalidVotingDuration();
@@ -75,17 +66,15 @@ contract MicroDAO is IMicroDAO, ReentrancyGuard {
         votingDuration = _votingDuration;
     }
 
-    /// @notice Allows registered members to deposit ETH directly to the contract address.
+    // Allow registered members to fund the treasury via direct ETH transfers.
     receive() external payable onlyMember {
         _handleDeposit();
     }
 
-    /// @inheritdoc IMicroDAO
     function deposit() external payable override onlyMember {
         _handleDeposit();
     }
 
-    /// @inheritdoc IMicroDAO
     function createProposal(
         address recipient,
         uint256 amount,
@@ -113,7 +102,6 @@ contract MicroDAO is IMicroDAO, ReentrancyGuard {
         emit ProposalCreated(proposalId, msg.sender, recipient, amount, description, deadline);
     }
 
-    /// @inheritdoc IMicroDAO
     function vote(
         uint256 proposalId,
         bool support
@@ -137,11 +125,7 @@ contract MicroDAO is IMicroDAO, ReentrancyGuard {
         emit VoteCast(proposalId, msg.sender, support, proposal.yesVotes, proposal.noVotes);
     }
 
-    /**
-     * @inheritdoc IMicroDAO
-     * @dev Permissionless so any member or the off-chain keeper can trigger approved payouts
-     *      after the voting deadline. Uses Checks-Effects-Interactions + ReentrancyGuard.
-     */
+    // Permissionless once deadline passes and quorum is met; protected by CEI + ReentrancyGuard.
     function executeProposal(
         uint256 proposalId
     ) external override nonReentrant validProposal(proposalId) {
@@ -168,7 +152,6 @@ contract MicroDAO is IMicroDAO, ReentrancyGuard {
         emit ProposalExecuted(proposalId, msg.sender, proposal.recipient, proposal.amount);
     }
 
-    /// @inheritdoc IMicroDAO
     function getProposal(
         uint256 proposalId
     )
@@ -198,17 +181,14 @@ contract MicroDAO is IMicroDAO, ReentrancyGuard {
         );
     }
 
-    /// @inheritdoc IMicroDAO
     function getProposalCount() external view override returns (uint256) {
         return _proposals.length;
     }
 
-    /// @inheritdoc IMicroDAO
     function getTreasuryBalance() external view override returns (uint256) {
         return address(this).balance;
     }
 
-    /// @inheritdoc IMicroDAO
     function getProposalStatus(
         uint256 proposalId
     ) external view override validProposal(proposalId) returns (ProposalStatus) {
@@ -219,17 +199,14 @@ contract MicroDAO is IMicroDAO, ReentrancyGuard {
         return ProposalStatus.Rejected;
     }
 
-    /// @inheritdoc IMicroDAO
     function getMembers() external view override returns (address[] memory) {
         return _memberList;
     }
 
-    /// @inheritdoc IMicroDAO
     function getMemberCount() external view override returns (uint256) {
         return _memberList.length;
     }
 
-    /// @inheritdoc IMicroDAO
     function getRequiredApprovals() public view override returns (uint256) {
         return (_memberList.length / 2) + 1;
     }

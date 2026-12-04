@@ -1,4 +1,4 @@
-# MicroDAO — Decentralized Club Treasury Management
+# MicroDAO: Decentralized Club Treasury Management
 
 ## Project Overview
 
@@ -61,7 +61,7 @@ MicroDAO is a decentralized application (DApp) that enables club members to coll
     ```
 
 5. Open the local URL displayed in the terminal.
-6. Connect MetaMask and select the Ethereum Sepolia network.
+6. Connect MetaMask and switch to the configured network (Sepolia or Hardhat Local).
 
 ### Environment Configuration
 
@@ -95,13 +95,13 @@ npm run coverage
 Open three terminals inside `contracts/`:
 
 ```bash
-# Terminal 1 — start local Hardhat blockchain (20 pre-funded accounts)
+# Terminal 1: start local Hardhat blockchain (20 pre-funded accounts)
 npm run node
 
-# Terminal 2 — deploy MicroDAO, seed 1 ETH treasury, and generate contracts/exports/*
+# Terminal 2: deploy MicroDAO, seed 1 ETH treasury, and generate contracts/exports/*
 npm run deploy:local
 
-# Terminal 3 — (optional) start auto-executor keeper for approved proposals
+# Terminal 3: optional auto-executor keeper for approved proposals
 npm run keeper:local
 ```
 

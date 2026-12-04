@@ -1,4 +1,3 @@
-
 import { useState, useEffect, useRef } from 'react';
 
 import {
@@ -27,18 +26,9 @@ import CreateProposal from './components/CreateProposal';
 import DepositForm from './components/DepositForm';
 
 function App() {
-
-  // ==========================================
-  // 1. Wallet state
-  // ==========================================
-
   const [walletAddress, setWalletAddress] = useState("");
   const [isCorrectNetwork, setIsCorrectNetwork] = useState(false);
   const [status, setStatus] = useState("Checking wallet...");
-
-  // ==========================================
-  // 2. Blockchain data
-  // ==========================================
 
   const [dashboardData, setDashboardData] = useState(null);
   const [dataWallet, setDataWallet] = useState(null);
@@ -70,16 +60,9 @@ function App() {
   const isMember =
     isCurrentData && dashboardData.isMember;
 
-  // ==========================================
-  // 3. UI and transaction state
-  // ==========================================
-
   const [activeForm, setActiveForm] = useState(null);
-
   const [actionMessage, setActionMessage] = useState("");
-
   const [isTransacting, setIsTransacting] = useState(false);
-
   const [transactionHash, setTransactionHash] = useState("");
 
   // Prevent duplicate transaction submissions.
@@ -88,10 +71,6 @@ function App() {
   const [currentTime, setCurrentTime] = useState(
     () => Math.floor(Date.now() / 1000)
   );
-
-  // ==========================================
-  // 4. Permissions
-  // ==========================================
 
   const canInteract =
     Boolean(walletAddress) &&
@@ -112,23 +91,13 @@ function App() {
       dataWallet === walletAddress && proposal.hasVoted
   }));
 
-  // ==========================================
-  // 5. Countdown timer
-  // ==========================================
-
   useEffect(() => {
     const timer = setInterval(() => {
-      setCurrentTime(
-        Math.floor(Date.now() / 1000)
-      );
+      setCurrentTime(Math.floor(Date.now() / 1000));
     }, 1000);
 
     return () => clearInterval(timer);
   }, []);
-
-  // ==========================================
-  // 6. Wallet connection and listeners
-  // ==========================================
 
   useEffect(() => {
 
@@ -185,17 +154,11 @@ function App() {
     setStatus(info.status);
   };
 
-  // ==========================================
-  // 7. Load and refresh blockchain data
-  // ==========================================
-
   useEffect(() => {
-
     let active = true;
     let loading = false;
 
     const loadDashboard = async () => {
-
       // Avoid overlapping RPC requests.
       if (loading) return;
 
@@ -210,39 +173,27 @@ function App() {
           setDataVersion(refreshVersion);
           setLoadError("");
         }
-
       } catch (error) {
-
         if (active) {
           setLoadError(decodeDaoError(error));
         }
-
       } finally {
         loading = false;
       }
     };
 
-    // Load immediately.
     loadDashboard();
-
-    // Refresh every 10 seconds.
     const timer = setInterval(loadDashboard, 10000);
 
     return () => {
       active = false;
       clearInterval(timer);
     };
-
   }, [walletAddress, isCorrectNetwork, refreshVersion]);
 
-  // Request an immediate dashboard refresh.
   const refreshDashboard = () => {
     setRefreshVersion(previous => previous + 1);
   };
-
-  // ==========================================
-  // 8. Shared transaction handler
-  // ==========================================
 
   const runTransaction = async (
     transactionFunction,
@@ -296,30 +247,15 @@ function App() {
         setActiveForm(null);
       }
 
-      // Fetch the new blockchain state.
       refreshDashboard();
-
     } catch (error) {
-
-      setActionMessage(
-        `Transaction failed: ${decodeDaoError(error)}`
-      );
-
-      // Refresh in case blockchain state has changed.
+      setActionMessage(`Transaction failed: ${decodeDaoError(error)}`);
       refreshDashboard();
-
     } finally {
-
       transactionLock.current = false;
-
       setIsTransacting(false);
-
     }
   };
-
-  // ==========================================
-  // 9. DAO action handlers
-  // ==========================================
 
   const handleDeposit = async (amount) => {
 
@@ -379,10 +315,6 @@ function App() {
       false
     );
   };
-
-  // ==========================================
-  // 10. Render website
-  // ==========================================
 
   return (
     <div className="app">
