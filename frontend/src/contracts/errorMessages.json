@@ -11,10 +11,5 @@
   "AlreadyExecuted": "This proposal has already been executed.",
   "QuorumNotReached": "This proposal did not receive enough approval votes to execute.",
   "InsufficientTreasuryBalance": "Treasury does not have enough ETH to execute this proposal.",
-  "TransferFailed": "ETH transfer to the recipient failed.",
-  "EmptyMemberList": "DAO must be initialized with at least one member.",
-  "InvalidMemberAddress": "Member address cannot be the zero address.",
-  "DuplicateMember": "Duplicate member address provided.",
-  "InvalidVotingDuration": "Voting duration must be greater than zero seconds.",
-  "ReentrancyGuardReentrantCall": "Reentrant execution is not allowed."
+  "TransferFailed": "ETH transfer to the recipient failed."
 }

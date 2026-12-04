@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { NETWORK_NAME } from '../util/network';
 
 function DepositForm({
     canInteract,
@@ -11,7 +12,7 @@ function DepositForm({
         event.preventDefault();
 
         if (!canInteract) {
-            setError("Connect your wallet to Sepolia first.");
+            setError(`Connect a member wallet on ${NETWORK_NAME} first.`);
             return;
         }
 

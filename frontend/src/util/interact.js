@@ -3,9 +3,8 @@ import { ethers } from 'ethers';
 import abi from '../contracts/MicroDAO.abi.json';
 import errorMessages from '../contracts/errorMessages.json';
 
-import { CHAIN_ID, NETWORK_NAME } from './network';
+import { CHAIN_ID, NETWORK_NAME, RPC_URL } from './network';
 
-const RPC_URL = import.meta.env.VITE_ALCHEMY_URL;
 const CONTRACT_ADDRESS = import.meta.env.VITE_CONTRACT_ADDRESS;
 
 const daoInterface = new ethers.Interface(abi);
@@ -18,6 +17,7 @@ const PROPOSAL_STATUS = [
 ];
 
 let readProvider;
+let readContract;
 
 function validateContractAddress() {
     if (
@@ -45,6 +45,10 @@ function getReadProvider() {
 }
 
 async function getReadContract() {
+    if (readContract) {
+        return readContract;
+    }
+
     validateContractAddress();
 
     const provider = getReadProvider();
@@ -59,7 +63,8 @@ async function getReadContract() {
         throw new Error(`MicroDAO is not deployed at this address on ${NETWORK_NAME}.`);
     }
 
-    return new ethers.Contract(CONTRACT_ADDRESS, abi, provider);
+    readContract = new ethers.Contract(CONTRACT_ADDRESS, abi, provider);
+    return readContract;
 }
 
 async function getWriteContract() {
@@ -159,7 +164,6 @@ async function loadProposal(dao, proposalId, walletAddress = "", overrides = {})
         votesAgainst: Number(proposal.noVotes),
         deadline: Number(proposal.deadline),
         status,
-        executed: proposal.executed,
         hasVoted: alreadyVoted
     };
 }
@@ -179,14 +183,12 @@ export async function getDashboardData(walletAddress = "") {
         balanceWei,
         memberCount,
         requiredApprovals,
-        votingDuration,
         proposalCount,
         memberStatus
     ] = await Promise.all([
         dao.getTreasuryBalance(overrides),
         dao.getMemberCount(overrides),
         dao.getRequiredApprovals(overrides),
-        dao.votingDuration(overrides),
         dao.getProposalCount(overrides),
         walletAddress
             ? dao.isMember(walletAddress, overrides)
@@ -203,11 +205,8 @@ export async function getDashboardData(walletAddress = "") {
         treasuryBalance: ethers.formatEther(balanceWei),
         memberCount: Number(memberCount),
         requiredApprovals: Number(requiredApprovals),
-        votingDuration: Number(votingDuration),
-        proposalCount: Number(proposalCount),
         isMember: memberStatus,
         proposals,
-        blockTimestamp: block.timestamp,
         activeProposalCount: proposals.filter(
             proposal => proposal.status === "Active"
         ).length
@@ -271,10 +270,6 @@ export async function createProposal(recipient, amount, description, onSubmitted
 }
 
 export async function vote(proposalId, support, onSubmitted) {
-    if (typeof support !== "boolean") {
-        throw new Error("Invalid voting choice.");
-    }
-
     return await sendTransaction(
         dao => dao.vote(proposalId, support),
         onSubmitted

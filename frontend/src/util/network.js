@@ -7,3 +7,6 @@ export const CHAIN_ID_HEX =
 
 export const NETWORK_NAME =
     import.meta.env.VITE_NETWORK_NAME || "Sepolia";
+
+export const RPC_URL =
+    import.meta.env.VITE_ALCHEMY_URL || "";

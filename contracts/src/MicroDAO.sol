@@ -125,7 +125,7 @@ contract MicroDAO is IMicroDAO, ReentrancyGuard {
         emit VoteCast(proposalId, msg.sender, support, proposal.yesVotes, proposal.noVotes);
     }
 
-    // Permissionless once deadline passes and quorum is met; protected by CEI + ReentrancyGuard.
+    // Anyone can execute after the deadline if quorum is met.
     function executeProposal(
         uint256 proposalId
     ) external override nonReentrant validProposal(proposalId) {

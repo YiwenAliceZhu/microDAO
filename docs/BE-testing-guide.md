@@ -14,7 +14,7 @@ Expected output:
 - All 14 tests in `contracts/test/MicroDAO.test.ts` pass (membership, deposits, proposals, voting, quorum, execution, timing, reentrancy, and keeper behavior).
 - `MicroDAO.sol` reaches 100% statement, function, and line coverage.
 
-## Local Blockchain and Keeper Runbook
+## Local Setup and Keeper
 
 Open three terminals inside `contracts/`:
 
@@ -42,7 +42,7 @@ npx hardhat console --network localhost
 ```js
 const dep = require('./exports/deployments.json').localhost;
 const dao = await ethers.getContractAt('MicroDAO', dep.address);
-const [m0, m1, m2, outsider, recipient] = await ethers.getSigners();
+const [m0, m1, , , recipient] = await ethers.getSigners();
 
 await dao.connect(m0).createProposal(recipient.address, ethers.parseEther('0.2'), 'Club snacks');
 await dao.connect(m0).vote(0, true);

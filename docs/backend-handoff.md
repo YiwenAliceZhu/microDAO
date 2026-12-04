@@ -2,7 +2,7 @@
 
 ## Contract Exports
 
-Running `npm run deploy:local` or `npm run deploy:sepolia` inside `contracts/` writes:
+`contracts/exports/` holds the contract interface files shared with the frontend (`MicroDAO.abi.json` and `deployments.json` are written by `deploy.ts`; `errorMessages.json` is static):
 
 | File | Purpose |
 |---|---|

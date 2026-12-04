@@ -15,7 +15,7 @@ import {
   decodeDaoError
 } from './util/interact';
 
-import { NETWORK_NAME } from './util/network';
+import { CHAIN_ID, NETWORK_NAME } from './util/network';
 
 import './App.css';
 
@@ -32,7 +32,6 @@ function App() {
 
   const [dashboardData, setDashboardData] = useState(null);
   const [dataWallet, setDataWallet] = useState(null);
-  const [dataVersion, setDataVersion] = useState(-1);
   const [refreshVersion, setRefreshVersion] = useState(0);
 
   const [loadError, setLoadError] = useState("");
@@ -54,8 +53,7 @@ function App() {
 
   const isCurrentData =
     dashboardData !== null &&
-    dataWallet === walletAddress &&
-    dataVersion === refreshVersion;
+    dataWallet === walletAddress;
 
   const isMember =
     isCurrentData && dashboardData.isMember;
@@ -92,12 +90,14 @@ function App() {
   }));
 
   useEffect(() => {
+    if (!activeProposalCount || activeProposalCount === "—") return;
+
     const timer = setInterval(() => {
       setCurrentTime(Math.floor(Date.now() / 1000));
     }, 1000);
 
     return () => clearInterval(timer);
-  }, []);
+  }, [activeProposalCount]);
 
   useEffect(() => {
 
@@ -170,7 +170,6 @@ function App() {
         if (active) {
           setDashboardData(data);
           setDataWallet(walletAddress);
-          setDataVersion(refreshVersion);
           setLoadError("");
         }
       } catch (error) {
@@ -189,7 +188,7 @@ function App() {
       active = false;
       clearInterval(timer);
     };
-  }, [walletAddress, isCorrectNetwork, refreshVersion]);
+  }, [walletAddress, refreshVersion]);
 
   const refreshDashboard = () => {
     setRefreshVersion(previous => previous + 1);
@@ -249,7 +248,7 @@ function App() {
 
       refreshDashboard();
     } catch (error) {
-      setActionMessage(`Transaction failed: ${decodeDaoError(error)}`);
+      setActionMessage(`Transaction failed: ${error.message}`);
       refreshDashboard();
     } finally {
       transactionLock.current = false;
@@ -447,7 +446,7 @@ function App() {
               <span>{actionMessage}</span>
 
               {transactionHash &&
-                NETWORK_NAME === "Sepolia" && (
+                CHAIN_ID === 11155111 && (
                   <p className="transaction-link">
 
                     <a

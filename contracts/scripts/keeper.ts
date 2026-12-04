@@ -43,7 +43,6 @@ export async function executeApprovedProposals(
       log(`[Keeper] Executing approved proposal #${id}...`);
       const receipt = await (await dao.executeProposal(id)).wait();
       treasuryBalance -= proposal.amount;
-      failedAttempts.delete(id);
       executedIds.push(id);
       log(
         `[Keeper] Executed proposal #${id} (${ethers.formatEther(
@@ -86,7 +85,6 @@ async function main() {
 
   const dao = await ethers.getContractAt("MicroDAO", deployment.address);
   const failedAttempts = new Map<number, number>();
-  let timer: NodeJS.Timeout | undefined;
 
   console.log(
     `[Keeper] Watching MicroDAO at ${deployment.address} on ${network.name} (poll=${pollIntervalMs}ms)`
@@ -98,11 +96,10 @@ async function main() {
     } catch (err) {
       console.error("[Keeper] Poll error:", (err as Error).message);
     }
-    timer = setTimeout(pollOnce, pollIntervalMs);
+    setTimeout(pollOnce, pollIntervalMs);
   };
 
   const shutdown = () => {
-    clearTimeout(timer);
     console.log("\n[Keeper] Stopped.");
     process.exit(0);
   };

@@ -28,7 +28,7 @@ MicroDAO is a decentralized application (DApp) that enables club members to coll
 |---|---|
 | `contracts/` | Hardhat workspace: `src/` Solidity contracts, `test/` suite, `scripts/` deploy & keeper, `exports/` ABI & addresses |
 | `frontend/` | React frontend and `ethers.js` integration |
-| `docs/` | Frontend handoff guide and backend architecture notes |
+| `docs/` | Frontend integration guide and backend testing guide |
 
 ## Development Workflow
 

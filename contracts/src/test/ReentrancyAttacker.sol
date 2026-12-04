@@ -3,7 +3,7 @@ pragma solidity ^0.8.24;
 
 import {IMicroDAO} from "../interfaces/IMicroDAO.sol";
 
-/// @dev Test helper to verify ReentrancyGuard and TransferFailed handling.
+// Test helper for reentrancy and TransferFailed checks.
 contract ReentrancyAttacker {
     IMicroDAO public immutable dao;
     uint256 public targetProposalId;

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { NETWORK_NAME } from '../util/network';
 
 function CreateProposal({
     canInteract,
@@ -13,7 +14,7 @@ function CreateProposal({
         event.preventDefault();
 
         if (!canInteract) {
-            setError("Connect your wallet to Sepolia first.");
+            setError(`Connect a member wallet on ${NETWORK_NAME} first.`);
             return;
         }
 
@@ -38,7 +39,6 @@ function CreateProposal({
 
         setError("");
 
-        // collects and validates info
         onCreateProposal({
             description: description.trim(),
             recipient: recipient.trim(),

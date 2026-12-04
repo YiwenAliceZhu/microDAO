@@ -10,7 +10,7 @@ const eth = ethers.parseEther;
 describe("MicroDAO", function () {
   const VOTING_DURATION = 120; // 2 minutes
 
-  async function deployFixture(memberCount = 3) {
+  async function deployDAO(memberCount = 3) {
     const signers = await ethers.getSigners();
     const members = signers.slice(0, memberCount);
     const outsider = signers[memberCount];
@@ -55,7 +55,7 @@ describe("MicroDAO", function () {
         [4, 3],
         [5, 3],
       ]) {
-        const { dao, members, outsider } = await deployFixture(count);
+        const { dao, members, outsider } = await deployDAO(count);
         expect(await dao.getMemberCount()).to.equal(count);
         expect(await dao.getRequiredApprovals()).to.equal(required);
         expect(await dao.votingDuration()).to.equal(VOTING_DURATION);
@@ -88,7 +88,7 @@ describe("MicroDAO", function () {
 
   describe("Treasury Funding", function () {
     it("accepts ETH deposits from members via deposit() and receive(), rejecting zero or outsider transfers", async function () {
-      const { dao, members, outsider } = await deployFixture(3);
+      const { dao, members, outsider } = await deployDAO(3);
       const daoAddr = await dao.getAddress();
 
       await expect(dao.connect(members[0]).deposit({ value: eth("1.5") }))
@@ -119,7 +119,7 @@ describe("MicroDAO", function () {
 
   describe("Proposals, Voting, and Execution", function () {
     it("allows a registered member to create a proposal and blocks non-members", async function () {
-      const { dao, members, outsider, recipient } = await deployFixture(3);
+      const { dao, members, outsider, recipient } = await deployDAO(3);
       const tx = await dao
         .connect(members[0])
         .createProposal(recipient.address, eth("0.5"), "Buy club snacks");
@@ -147,7 +147,7 @@ describe("MicroDAO", function () {
     });
 
     it("rejects votes from unregistered wallets", async function () {
-      const { dao, members, outsider, recipient } = await deployFixture(3);
+      const { dao, members, outsider, recipient } = await deployDAO(3);
       await createAndVote(dao, members[0], recipient.address, eth("0.5"), "Event budget");
 
       await expect(dao.connect(outsider).vote(0, true)).to.be.revertedWithCustomError(
@@ -157,7 +157,7 @@ describe("MicroDAO", function () {
     });
 
     it("rejects duplicate votes from the same member", async function () {
-      const { dao, members, recipient } = await deployFixture(3);
+      const { dao, members, recipient } = await deployDAO(3);
       await createAndVote(dao, members[0], recipient.address, eth("0.5"), "Venue deposit");
 
       await expect(dao.connect(members[0]).vote(0, true))
@@ -172,7 +172,7 @@ describe("MicroDAO", function () {
     });
 
     it("marks a proposal Approved after the deadline once majority yes votes are reached", async function () {
-      const { dao, members, recipient } = await deployFixture(4); // 4 members -> requires 3 (> 50%)
+      const { dao, members, recipient } = await deployDAO(4); // 4 members -> requires 3 (> 50%)
       await createAndVote(dao, members[0], recipient.address, eth("1.0"), "Lab hardware", [
         members[0],
         members[1],
@@ -192,7 +192,7 @@ describe("MicroDAO", function () {
     });
 
     it("transfers ETH to the recipient when an approved proposal is executed", async function () {
-      const { dao, members, outsider, recipient } = await deployFixture(3);
+      const { dao, members, outsider, recipient } = await deployDAO(3);
       await dao.connect(members[0]).deposit({ value: eth("2.0") });
       await createAndVote(
         dao,
@@ -216,7 +216,7 @@ describe("MicroDAO", function () {
     });
 
     it("prevents execution when approvals do not exceed half of registered members", async function () {
-      const { dao, members, recipient } = await deployFixture(4); // 4 members -> requires 3
+      const { dao, members, recipient } = await deployDAO(4); // 4 members -> requires 3
       await dao.connect(members[0]).deposit({ value: eth("2.0") });
       await createAndVote(
         dao,
@@ -233,7 +233,7 @@ describe("MicroDAO", function () {
     });
 
     it("reverts safely when treasury balance is insufficient and allows retry after top-up", async function () {
-      const { dao, members, recipient } = await deployFixture(3);
+      const { dao, members, recipient } = await deployDAO(3);
       await dao.connect(members[0]).deposit({ value: eth("0.5") });
       await createAndVote(
         dao,
@@ -259,7 +259,7 @@ describe("MicroDAO", function () {
     });
 
     it("prevents duplicate execution of an already-executed proposal", async function () {
-      const { dao, members, recipient } = await deployFixture(3);
+      const { dao, members, recipient } = await deployDAO(3);
       await dao.connect(members[0]).deposit({ value: eth("2.0") });
       await createAndVote(
         dao,
@@ -279,7 +279,7 @@ describe("MicroDAO", function () {
 
   describe("Edge Cases, Security & Keeper Automation", function () {
     it("enforces timing rules and input validation", async function () {
-      const { dao, members, recipient } = await deployFixture(3);
+      const { dao, members, recipient } = await deployDAO(3);
 
       await expect(
         dao.connect(members[0]).createProposal(ethers.ZeroAddress, 1, "Bad recipient")
@@ -314,7 +314,7 @@ describe("MicroDAO", function () {
     });
 
     it("blocks cross-proposal reentrancy and handles ETH-rejecting recipients safely", async function () {
-      const { dao, members } = await deployFixture(3);
+      const { dao, members } = await deployDAO(3);
       const Attacker = await ethers.getContractFactory("ReentrancyAttacker");
       const attacker = await Attacker.deploy(await dao.getAddress());
       await attacker.waitForDeployment();
@@ -348,7 +348,7 @@ describe("MicroDAO", function () {
     });
 
     it("keeper executes funded approved proposals, skips underfunded ones, and caps retries", async function () {
-      const { dao, members, recipient } = await deployFixture(3);
+      const { dao, members, recipient } = await deployDAO(3);
       const Attacker = await ethers.getContractFactory("ReentrancyAttacker");
       const refusing = await Attacker.deploy(await dao.getAddress());
       await refusing.waitForDeployment();
@@ -368,7 +368,7 @@ describe("MicroDAO", function () {
       expect((await dao.getProposal(1)).executed).to.equal(true);
       expect((await dao.getProposal(2)).executed).to.equal(false);
 
-      // Hits maxRetries on #0 and stops retrying thereafter
+      // Stops retrying #0 once maxRetries is reached
       await executeApprovedProposals(dao, opts);
       expect(failedAttempts.get(0)).to.equal(2);
       await executeApprovedProposals(dao, opts);

@@ -14,11 +14,11 @@ function ProposalCard({
         ? 0
         : (proposal.votesFor / totalVotes) * 100;
 
-    // voting button only clickable when consitions met
+    // voting button only clickable when conditions are met
     const canVote =
-    canParticipate &&
-    proposal.status === "Active" &&
-    !proposal.hasVoted;
+        canParticipate &&
+        proposal.status === "Active" &&
+        !proposal.hasVoted;
 
     const remainingSeconds = Math.max(
         0,

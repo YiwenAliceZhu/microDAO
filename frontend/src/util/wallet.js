@@ -1,6 +1,7 @@
 import {
     CHAIN_ID_HEX,
-    NETWORK_NAME
+    NETWORK_NAME,
+    RPC_URL
 } from './network';
 
 // shared wallet checking logic
@@ -66,34 +67,28 @@ export const switchNetwork = async () => {
             params: [{ chainId: CHAIN_ID_HEX }]
         });
     } catch (error) {
-        const rpcUrl = import.meta.env.VITE_ALCHEMY_URL;
-        if (error?.code === 4902 && rpcUrl) {
-            try {
-                await window.ethereum.request({
-                    method: "wallet_addEthereumChain",
-                    params: [{
-                        chainId: CHAIN_ID_HEX,
-                        chainName: NETWORK_NAME,
-                        rpcUrls: [rpcUrl],
-                        nativeCurrency: {
-                            name: "ETH",
-                            symbol: "ETH",
-                            decimals: 18
-                        }
-                    }]
-                });
-            } catch (addError) {
-                const current = await getWalletInfo("eth_accounts");
-                return {
-                    ...current,
-                    status: addError.message
-                };
+        try {
+            if (error?.code !== 4902 || !RPC_URL) {
+                throw error;
             }
-        } else {
+            await window.ethereum.request({
+                method: "wallet_addEthereumChain",
+                params: [{
+                    chainId: CHAIN_ID_HEX,
+                    chainName: NETWORK_NAME,
+                    rpcUrls: [RPC_URL],
+                    nativeCurrency: {
+                        name: "ETH",
+                        symbol: "ETH",
+                        decimals: 18
+                    }
+                }]
+            });
+        } catch (finalError) {
             const current = await getWalletInfo("eth_accounts");
             return {
                 ...current,
-                status: error.message
+                status: finalError.message
             };
         }
     }
