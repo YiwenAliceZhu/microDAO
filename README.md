@@ -74,10 +74,12 @@ Copy `frontend/.env.example` to `frontend/.env` and configure the target network
 
 For local Hardhat testing, configure `frontend/.env` as follows:
 
-    VITE_CHAIN_ID=31337
-    VITE_NETWORK_NAME=Hardhat Local
-    VITE_ALCHEMY_URL=http://127.0.0.1:8545
-    VITE_CONTRACT_ADDRESS=<deployed contract address>
+```env
+VITE_CHAIN_ID=31337
+VITE_NETWORK_NAME=Hardhat Local
+VITE_ALCHEMY_URL=http://127.0.0.1:8545
+VITE_CONTRACT_ADDRESS=<deployed contract address>
+```
 
 The deployed contract address can be found in
 `contracts/exports/deployments.json` after deployment.

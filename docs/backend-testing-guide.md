@@ -28,6 +28,12 @@ VOTING_DURATION_SECONDS=20 npm run deploy:local
 # Terminal 3: run the auto-executor keeper
 npm run keeper:local
 ```
+For Windows PowerShell users, replace the Terminal 2 command with:
+
+```powershell
+$env:VOTING_DURATION_SECONDS="20"
+npm.cmd run deploy:local
+```
 
 The deploy script prints the contract address (`chainId: 31337`), writes `contracts/exports/MicroDAO.abi.json` and `contracts/exports/deployments.json`, and seeds `1.0 ETH` into the treasury on localhost.
 

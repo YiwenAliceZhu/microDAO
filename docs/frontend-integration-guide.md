@@ -12,6 +12,19 @@
 
 The frontend keeps its own copy of `MicroDAO.abi.json` and `errorMessages.json` in `frontend/src/contracts/` and reads the deployed contract address from `VITE_CONTRACT_ADDRESS` in `frontend/.env`.
 
+Whenever the contract ABI or error message mappings are updated,
+synchronize the frontend copies with the latest contract exports.
+
+Run the following commands from the repository root:
+
+```bash
+cp contracts/exports/MicroDAO.abi.json frontend/src/contracts/
+cp contracts/exports/errorMessages.json frontend/src/contracts/
+```
+
+Update `VITE_CONTRACT_ADDRESS` in `frontend/.env` whenever
+the contract is redeployed to a different address.
+
 ## Minimal `ethers.js` v6 Example
 
 ```js
