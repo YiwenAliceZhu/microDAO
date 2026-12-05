@@ -116,5 +116,5 @@ npm run keeper:sepolia   # optional auto-executor for approved proposals
 
 ## Additional Documentation
 
-- Frontend integration (`ethers.js` v6): [`docs/backend-handoff.md`](docs/backend-handoff.md)
-- Backend testing & demo checklist: [`docs/BE-testing-guide.md`](docs/BE-testing-guide.md)
+- Frontend integration (`ethers.js` v6): [`Frontend Integration Guide`](docs/frontend-integration-guide.md)
+- Backend testing & demo checklist: [`Backend Testing Guide`](docs/backend-testing-guide.md)
