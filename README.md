@@ -11,7 +11,7 @@ MicroDAO is a decentralized application (DApp) that enables club members to coll
 - ETH deposits (registered members)
 - Spending proposal creation with fixed voting deadlines
 - One-member-one-vote governance (`> 50%` strict majority of registered members)
-- Automatic & manual execution of approved proposals after the voting deadline
+- Keeper-assisted automatic & manual execution of approved proposals after the voting deadline
 - Transparent on-chain events and transaction records
 
 ## Technology Stack
@@ -40,7 +40,7 @@ MicroDAO is a decentralized application (DApp) that enables club members to coll
 
 - Node.js and npm
 - MetaMask browser extension
-- Ethereum Sepolia test network
+- Access to Ethereum Sepolia test network or a local Hardhat network
 
 ## Getting Started (Frontend)
 
@@ -72,6 +72,16 @@ Copy `frontend/.env.example` to `frontend/.env` and configure the target network
 - `VITE_ALCHEMY_URL`
 - `VITE_CONTRACT_ADDRESS`
 
+For local Hardhat testing, configure `frontend/.env` as follows:
+
+    VITE_CHAIN_ID=31337
+    VITE_NETWORK_NAME=Hardhat Local
+    VITE_ALCHEMY_URL=http://127.0.0.1:8545
+    VITE_CONTRACT_ADDRESS=<deployed contract address>
+
+The deployed contract address can be found in
+`contracts/exports/deployments.json` after deployment.
+
 ## Getting Started (Backend)
 
 ### Installation and Configuration
@@ -98,7 +108,7 @@ Open three terminals inside `contracts/`:
 # Terminal 1: start local Hardhat blockchain (20 pre-funded accounts)
 npm run node
 
-# Terminal 2: deploy MicroDAO, seed 1 ETH treasury, and generate contracts/exports/*
+# Terminal 2: deploy MicroDAO, seed treasury with 1 ETH by default if the deployer is a registered member, and generate contracts/exports/*
 npm run deploy:local
 
 # Terminal 3: optional auto-executor keeper for approved proposals
